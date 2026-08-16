@@ -1,10 +1,8 @@
 const Contact = require("../models/Contact");
 
-// Get all contacts
 const getContacts = async (req, res) => {
   try {
     const contacts = await Contact.find().sort({ createdAt: -1 });
-
     res.status(200).json(contacts);
   } catch (error) {
     res.status(500).json({
@@ -14,16 +12,21 @@ const getContacts = async (req, res) => {
   }
 };
 
-// Add a contact
 const createContact = async (req, res) => {
   try {
     const { name, phone, relation, status } = req.body;
 
+    if (!name || !phone || !relation) {
+      return res.status(400).json({
+        message: "Name, phone and type are required.",
+      });
+    }
+
     const contact = await Contact.create({
-      name,
-      phone,
-      relation,
-      status,
+      name: name.trim(),
+      phone: phone.trim(),
+      relation: relation.trim(),
+      status: status === "Primary" ? "Primary" : "Secondary",
     });
 
     res.status(201).json({
@@ -38,14 +41,22 @@ const createContact = async (req, res) => {
   }
 };
 
-// Update a contact
 const updateContact = async (req, res) => {
   try {
-    const contact = await Contact.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    const { name, phone, relation, status } = req.body;
+    const updates = {};
+
+    if (name !== undefined) updates.name = name.trim();
+    if (phone !== undefined) updates.phone = phone.trim();
+    if (relation !== undefined) updates.relation = relation.trim();
+    if (status !== undefined) {
+      updates.status = status === "Primary" ? "Primary" : "Secondary";
+    }
+
+    const contact = await Contact.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!contact) {
       return res.status(404).json({
@@ -65,7 +76,6 @@ const updateContact = async (req, res) => {
   }
 };
 
-// Delete a contact
 const deleteContact = async (req, res) => {
   try {
     const contact = await Contact.findByIdAndDelete(req.params.id);

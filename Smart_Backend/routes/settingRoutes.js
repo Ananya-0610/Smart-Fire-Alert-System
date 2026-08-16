@@ -1,11 +1,11 @@
 const express = require("express");
+const auth = require("../middlewares/auth");
+const { requireAdmin } = require("../middlewares/roles");
+const { getSettings, updateSettings } = require("../controllers/settingController");
 
 const router = express.Router();
 
-const { getSettings, updateSettings } = require("../controllers/settingController");
-
-router.get("/", getSettings);
-
-router.put("/", updateSettings);
+router.get("/", auth, requireAdmin, getSettings);
+router.put("/", auth, requireAdmin, updateSettings);
 
 module.exports = router;

@@ -1,7 +1,6 @@
 const express = require("express");
-
-const router = express.Router();
-
+const auth = require("../middlewares/auth");
+const { requireAdmin } = require("../middlewares/roles");
 const {
   getContacts,
   createContact,
@@ -9,16 +8,11 @@ const {
   deleteContact,
 } = require("../controllers/contactController");
 
-// Get all contacts
-router.get("/", getContacts);
+const router = express.Router();
 
-// Add a contact
-router.post("/", createContact);
-
-// Update a contact
-router.put("/:id", updateContact);
-
-// Delete a contact
-router.delete("/:id", deleteContact);
+router.get("/", auth, getContacts);
+router.post("/", auth, requireAdmin, createContact);
+router.put("/:id", auth, requireAdmin, updateContact);
+router.delete("/:id", auth, requireAdmin, deleteContact);
 
 module.exports = router;
