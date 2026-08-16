@@ -1,8 +1,23 @@
-import { Bell, Menu, Search, Clock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Bell, Menu, Search, Clock, LogOut } from "lucide-react";
 import useClock from "../../hooks/useClock";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Navbar({ onMenuClick, collapsed }) {
   const { formattedDate, formattedTime } = useClock();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const initials = (user?.name || "AD")
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <header className="sticky top-0 z-20 h-16 bg-white border-b border-gray-200 shadow-sm px-4 sm:px-6 flex items-center justify-between">
@@ -78,34 +93,43 @@ export default function Navbar({ onMenuClick, collapsed }) {
           <Search className="w-5 h-5 text-gray-700" />
         </button>
 
-        {/* Notifications */}
-        <button
+        <Link
+          to="/alert-history"
           className="relative p-2 rounded-lg hover:bg-gray-100"
           aria-label="Notifications"
         >
           <Bell className="w-5 h-5 text-gray-700" />
 
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500"></span>
-        </button>
+        </Link>
 
-        {/* User Profile */}
-        <button className="flex items-center gap-3 border-l border-gray-200 pl-4">
+        <div className="flex items-center gap-3 border-l border-gray-200 pl-4">
 
           <div className="h-10 w-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold shadow">
-            AS
+            {initials}
           </div>
 
           <div className="hidden sm:block text-left">
             <p className="text-sm font-semibold text-gray-800">
-              Ananya Sharma
+              {user?.name || "Admin"}
             </p>
 
             <p className="text-xs text-gray-500">
-              ADMIN
+              {(user?.role || "admin").toUpperCase()}
             </p>
           </div>
 
-        </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"
+            aria-label="Logout"
+          >
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
+
+        </div>
 
       </div>
     </header>

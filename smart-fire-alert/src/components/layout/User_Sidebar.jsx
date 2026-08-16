@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const MENU_ITEMS = [
   {
@@ -51,6 +52,15 @@ export default function User_Sidebar({
   onClose,
   collapsed,
 }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    onClose?.();
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -158,51 +168,28 @@ export default function User_Sidebar({
             )
           )}
 
-          {/* Admin Panel */}
+        </nav>
 
-          <NavLink
-            to="/"
-            onClick={onClose}
+        {/* Footer + Logout */}
+
+        <div className="border-t p-4 space-y-3">
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
             className={`
-              flex items-center
+              w-full flex items-center
               ${collapsed ? "justify-center" : "gap-3 px-4"}
               py-3 rounded-xl
-              text-gray-600 hover:bg-gray-100
-              transition-all duration-200
-            `}
-          >
-            <ShieldCheck size={20} />
-
-            {!collapsed && (
-              <span>Admin Panel</span>
-            )}
-          </NavLink>
-
-          {/* Logout */}
-
-          <NavLink
-            to="/logout"
-            onClick={onClose}
-            className={`
-              flex items-center
-              ${collapsed ? "justify-center" : "gap-3 px-4"}
-              py-3 rounded-xl
-              text-gray-600 hover:bg-gray-100
+              border border-red-200 bg-red-50 text-red-700 font-semibold
+              hover:bg-red-100
               transition-all duration-200
             `}
           >
             <LogOut size={20} />
-
-            {!collapsed && (
-              <span>Logout</span>
-            )}
-          </NavLink>
-
-        </nav>
-
-        {/* Footer */}
-
-        <div className="border-t p-4">
+            {!collapsed && <span>Logout</span>}
+          </button>
 
           {collapsed ? (
             <div className="flex justify-center">

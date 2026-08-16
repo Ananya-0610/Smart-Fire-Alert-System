@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -8,9 +8,10 @@ import {
   Cpu,
   Settings,
   ShieldCheck,
-  User,
+  LogOut,
   X,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const MENU_ITEMS = [
   { label: "Dashboard", path: "/", icon: LayoutDashboard, end: true },
@@ -30,18 +31,23 @@ export default function Sidebar({
   onClose,
   collapsed,
 }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    onClose?.();
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
-      {/* Mobile Overlay */}
-
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-30 lg:hidden"
           onClick={onClose}
         />
       )}
-
-      {/* Sidebar */}
 
       <aside
         className={`
@@ -57,9 +63,6 @@ export default function Sidebar({
           }
         `}
       >
-
-        {/* Logo */}
-
         <div
           className={`h-16 border-b flex items-center ${
             collapsed
@@ -70,7 +73,6 @@ export default function Sidebar({
           {!collapsed ? (
             <>
               <div className="flex items-center gap-3">
-
                 <div className="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center">
                   <ShieldCheck className="text-white w-5 h-5" />
                 </div>
@@ -84,7 +86,6 @@ export default function Sidebar({
                     Monitoring System
                   </p>
                 </div>
-
               </div>
 
               <button
@@ -101,10 +102,7 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Menu */}
-
         <nav className="flex-1 px-3 py-5 space-y-2">
-
           {MENU_ITEMS.map(
             ({ label, path, icon: Icon, end }) => (
               <NavLink
@@ -134,32 +132,26 @@ export default function Sidebar({
               </NavLink>
             )
           )}
+        </nav>
 
-          {/* ================= USER PANEL ================= */}
-
-          <NavLink
-            to="/user-dashboard"
-            onClick={onClose}
+        <div className="border-t p-4 space-y-3">
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
             className={`
-              flex items-center
+              w-full flex items-center
               ${collapsed ? "justify-center" : "gap-3 px-4"}
               py-3 rounded-xl
-              text-gray-600 hover:bg-gray-100
+              border border-red-200 bg-red-50 text-red-700 font-semibold
+              hover:bg-red-100
               transition-all duration-200
             `}
           >
-            <User size={20} />
-
-            {!collapsed && (
-              <span>User Panel</span>
-            )}
-          </NavLink>
-
-        </nav>
-
-        {/* Footer */}
-
-        <div className="border-t p-4">
+            <LogOut size={20} />
+            {!collapsed && <span>Logout</span>}
+          </button>
 
           {collapsed ? (
             <div className="flex justify-center">
@@ -167,7 +159,6 @@ export default function Sidebar({
             </div>
           ) : (
             <div className="flex items-center gap-2 bg-gray-100 rounded-xl p-3">
-
               <span className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></span>
 
               <div>
@@ -179,12 +170,9 @@ export default function Sidebar({
                   Monitoring Active
                 </p>
               </div>
-
             </div>
           )}
-
         </div>
-
       </aside>
     </>
   );
